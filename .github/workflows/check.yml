@@ -1,0 +1,24 @@
+name: Lab checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyYAML==6.0.2
+      - run: python -m unittest -v
+      - run: php -l index.php
+      - name: Check the PHP response
+        run: |
+          php index.php | python -c 'import json,sys; assert json.load(sys.stdin) == {"status":"ok","service":"parcel-demo"}'
